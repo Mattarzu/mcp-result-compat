@@ -1,0 +1,96 @@
+{
+  "schema": "mcp-result-compat/v1",
+  "cases": [
+    {
+      "id": "same_array_old",
+      "target_revision": "2025-11-25",
+      "consumer": {
+        "required": true,
+        "root_type": "array"
+      },
+      "result": {
+        "structuredContent": []
+      }
+    },
+    {
+      "id": "same_array_new",
+      "target_revision": "2026-07-28",
+      "consumer": {
+        "required": true,
+        "root_type": "array"
+      },
+      "result": {
+        "structuredContent": []
+      }
+    },
+    {
+      "id": "missing_required",
+      "target_revision": "2026-07-28",
+      "consumer": {
+        "required": true,
+        "root_type": "null"
+      },
+      "result": {}
+    },
+    {
+      "id": "null_present",
+      "target_revision": "2026-07-28",
+      "consumer": {
+        "required": true,
+        "root_type": "null"
+      },
+      "result": {
+        "structuredContent": null
+      }
+    },
+    {
+      "id": "not_number",
+      "target_revision": "2026-07-28",
+      "consumer": {
+        "required": true,
+        "root_type": "number"
+      },
+      "result": {
+        "structuredContent": true
+      }
+    },
+    {
+      "id": "unmodeled",
+      "target_revision": "future",
+      "consumer": {
+        "required": true,
+        "root_type": "object"
+      },
+      "result": {
+        "structuredContent": {}
+      }
+    },
+    {
+      "id": "full_schema",
+      "target_revision": "2026-07-28",
+      "consumer": {
+        "required": true,
+        "root_type": "object"
+      },
+      "result": {
+        "structuredContent": {}
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "synthetic_canary",
+      "target_revision": "2026-07-28",
+      "consumer": {
+        "required": true,
+        "root_type": "object"
+      },
+      "result": {
+        "structuredContent": {
+          "test": "CANARY-SYNTHETIC-NOT-FOR-OUTPUT"
+        }
+      }
+    }
+  ]
+}
