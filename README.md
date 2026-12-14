@@ -39,3 +39,39 @@ Contexto: [post del equipo MCP, 28/07/2026](https://blog.modelcontextprotocol.io
 ## Licencia
 
 Pendiente: la elige el mantenedor más adelante.
+
+## RQ-0128 · comparación offline de resultados MCP
+
+CLI sin dependencias para fixtures sintéticos congelados. Compara la **forma raíz** de
+structuredContent con dos revisiones y una política explícita del consumidor. No
+conecta clientes o servidores, no llama herramientas y **no valida JSON Schema
+completo**. Para ver el cambio entre versiones, consultá [2025-11-25][legacy] y
+los [tipos del SDK oficial de Python][types], que documentan la ampliación de
+2026-07-28.
+
+[legacy]: https://modelcontextprotocol.io/specification/2025-11-25/server/tools#structured-content
+[types]: https://py.sdk.modelcontextprotocol.io/api/mcp_types/mcp_types/_types.py
+
+Python 3.11+ en POSIX con apertura de archivos sin seguir enlaces. Desde el
+checkout, no hace falta instalar nada:
+
+    export PYTHONPATH=src
+    python -m mcp_result_compat fixtures/compatible.json
+    python -m mcp_result_compat fixtures/comparacion.json
+    python -m unittest discover -s tests -v
+
+El envoltorio de entrada es {"schema":"mcp-result-compat/v1","cases":[...]}.
+Cada caso declara id (identificador ASCII sintético sin datos privados),
+target_revision, consumer con required y root_type, y result con el campo
+opcional structuredContent. Los tipos son object, array, string, number,
+integer, boolean y null. Una cantidad matemáticamente entera también cuenta como
+number; los booleanos no. Un campo ausente no equivale a null. Un campo requerido
+por el consumidor es una política del caso, no un requisito universal de MCP.
+
+Salida determinista, sin valor del resultado ni texto introducido por el consumidor.
+Límites de 64 KiB y 100 casos, sin enlaces simbólicos ni archivos no regulares.
+Los estados y códigos son: 0 COMPATIBLE para todos los casos; 1 INCOMPATIBLE si
+hay una contradicción aunque otros casos no sean evaluables; 2 INVALID para
+fixtures inválidos; 3 NOT_EVALUATED cuando no hay contradicción conocida pero
+alguna revisión, intención o esquema completo queda fuera de alcance. Los casos
+bien conocidos siguen visibles aunque haya casos no evaluados.

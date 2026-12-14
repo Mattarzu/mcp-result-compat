@@ -1,0 +1,49 @@
+{
+  "schema": "mcp-result-compat/v1",
+  "cases": [
+    {
+      "id": "object_legacy",
+      "target_revision": "2025-11-25",
+      "consumer": {
+        "required": true,
+        "root_type": "object"
+      },
+      "result": {
+        "structuredContent": {}
+      }
+    },
+    {
+      "id": "object_new",
+      "target_revision": "2026-07-28",
+      "consumer": {
+        "required": true,
+        "root_type": "object"
+      },
+      "result": {
+        "structuredContent": {}
+      }
+    },
+    {
+      "id": "array_new",
+      "target_revision": "2026-07-28",
+      "consumer": {
+        "required": true,
+        "root_type": "array"
+      },
+      "result": {
+        "structuredContent": []
+      }
+    },
+    {
+      "id": "null_new",
+      "target_revision": "2026-07-28",
+      "consumer": {
+        "required": true,
+        "root_type": "null"
+      },
+      "result": {
+        "structuredContent": null
+      }
+    }
+  ]
+}
