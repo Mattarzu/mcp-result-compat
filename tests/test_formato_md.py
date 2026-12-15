@@ -85,4 +85,14 @@ class FormatoMd(unittest.TestCase):
 
     def test_ayuda_historica(self):
         expected = "usage: __main__.py [-h] CASES.json\n\nOffline compatibility check for a small, versioned fixture format.\n\npositional arguments:\n  CASES.json\n\noptions:\n  -h, --help  show this help message and exit\n"
-        self.assertEqual(self.run_cli("--help"), (0, expected.encode("utf-8"), b""))
+        code, stdout, stderr = self.run_cli("--help")
+        self.assertEqual((code, stderr), (0, b""))
+        program_names = {"__main__.py"}
+        if sys.version_info >= (3, 14):
+            major, minor = sys.version_info[:2]
+            for name in ("python", f"python{major}.{minor}", Path(sys.executable).name):
+                program_names.add(f"{name} -m mcp_result_compat")
+        self.assertIn(stdout, {
+            expected.replace("usage: __main__.py ", f"usage: {prog} ", 1).encode("utf-8")
+            for prog in program_names
+        })
