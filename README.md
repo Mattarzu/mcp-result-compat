@@ -75,3 +75,13 @@ hay una contradicción aunque otros casos no sean evaluables; 2 INVALID para
 fixtures inválidos; 3 NOT_EVALUATED cuando no hay contradicción conocida pero
 alguna revisión, intención o esquema completo queda fuera de alcance. Los casos
 bien conocidos siguen visibles aunque haya casos no evaluados.
+
+### Vista Markdown opcional
+
+```sh
+PYTHONPATH=src python -m mcp_result_compat fixtures/comparacion.json --formato md
+```
+
+Muestra el estado general, una fila por caso y los conteos por estado.
+El JSON sigue siendo la salida por defecto, y los informes `INVALID` siempre
+salen en JSON. Los códigos de salida no dependen del formato.

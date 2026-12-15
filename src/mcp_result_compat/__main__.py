@@ -1,5 +1,6 @@
 """Offline compatibility check for a small, versioned fixture format."""
 import argparse
+from collections import Counter
 from decimal import Decimal, InvalidOperation
 import json
 import os
@@ -135,16 +136,45 @@ def evaluate(data):
     return {"schema": SCHEMA, "status": overall, "cases": findings}
 
 
-def main():
+def markdown_cell(value):
+    return "".join(
+        char if char == " " or (char.isascii() and char.isalnum()) else f"&#{ord(char)};"
+        for char in value
+    )
+
+
+def markdown(report):
+    lines = [
+        "# Compatibilidad de resultados MCP",
+        "",
+        f"Estado: {markdown_cell(report['status'])}",
+        "",
+        "| Caso | Estado | Motivo |",
+        "| --- | --- | --- |",
+    ]
+    counts = Counter(case["status"] for case in report["cases"])
+    for case in report["cases"]:
+        cells = (markdown_cell(case[key]) for key in ("id", "status", "reason"))
+        lines.append("| " + " | ".join(cells) + " |")
+    statuses = ("COMPATIBLE", "INCOMPATIBLE", "NOT_EVALUATED")
+    lines += ["", "Conteo: " + ", ".join(f"{markdown_cell(state)}: {counts[state]}" for state in statuses)]
+    return "\n".join(lines)
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fixture", metavar="CASES.json")
-    args = parser.parse_args()
+    parser.add_argument("--formato", choices=("json", "md"), default="json", help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
     try:
         report = evaluate(read_file(args.fixture))
     except (InvalidFixture, OSError, ValueError) as exc:
         reason = str(exc) if isinstance(exc, InvalidFixture) else "unreadable_or_unsafe"
         report = {"schema": SCHEMA, "status": "INVALID", "reason": reason, "cases": []}
-    print(json.dumps(report, sort_keys=True, separators=(",", ":"), ensure_ascii=True))
+    if args.formato == "md" and report["status"] != "INVALID":
+        print(markdown(report))
+    else:
+        print(json.dumps(report, sort_keys=True, separators=(",", ":"), ensure_ascii=True))
     return {"COMPATIBLE": 0, "INCOMPATIBLE": 1, "INVALID": 2, "NOT_EVALUATED": 3}[report["status"]]
 
 
