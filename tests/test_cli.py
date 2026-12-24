@@ -90,6 +90,18 @@ class CLI(unittest.TestCase):
                          {"known": "root_type_matches", "revision": "unknown_revision",
                           "shape": "full_schema", "intent": "unsupported_intent"})
 
+
+    def test_nested_output_schema_precedes_unknown_revision(self):
+        consumer = case("consumer", revision="future")
+        consumer["consumer"]["outputSchema"] = {"type": "object"}
+        result = case("result", revision="future")
+        result["result"]["outputSchema"] = {"type": "object"}
+        report, _ = self.invoke(encode(consumer, result), code=3)
+        self.assertEqual(report["cases"], [
+            {"id": "consumer", "reason": "full_schema", "status": "NOT_EVALUATED"},
+            {"id": "result", "reason": "full_schema", "status": "NOT_EVALUATED"},
+        ])
+
     def test_change_order_and_canary(self):
         cases = (case("z", result={"structuredContent": {"private": "CANARY-PAYLOAD"}}),
                  case("a", revision="FUTURE-REVISION-CANARY"))
