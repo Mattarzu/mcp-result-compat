@@ -125,6 +125,21 @@ class CLI(unittest.TestCase):
                 report, _ = self.invoke(payload, code=2)
                 self.assertEqual((report["reason"], report["cases"]), (reason, []))
 
+    def test_case_id_length_boundary(self):
+        accepted = "a" * 64
+        report, _ = self.invoke(encode(case(accepted)), code=0)
+        self.assertEqual(report, {
+            "schema": SCHEMA, "status": "COMPATIBLE",
+            "cases": [{"id": accepted, "reason": "root_type_matches",
+                       "status": "COMPATIBLE"}],
+        })
+        report, raw = self.invoke(encode(case(accepted + "a")), code=2)
+        self.assertEqual(report, {
+            "schema": SCHEMA, "status": "INVALID", "reason": "case_id", "cases": [],
+        })
+        self.assertEqual(raw, b'{"cases":[],"reason":"case_id","schema":'
+                              b'"mcp-result-compat/v1","status":"INVALID"}\n')
+
     def test_case_and_byte_limits_are_exact(self):
         data = encode(*(case("x" + str(i)) for i in range(100)))
         self.invoke(data, code=0)
