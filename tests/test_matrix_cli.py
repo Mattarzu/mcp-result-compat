@@ -78,6 +78,42 @@ class MatrixCLI(unittest.TestCase):
         self.assertEqual(report["status"], "REGRESSION")
         self.assertTrue(report["regressions"])
 
+    def test_rpc_compare_mixed_ids_is_deterministic_and_redacted(self):
+        secret = "CANARY-SECRET-TOKEN-xyz"
+        rows = [{"jsonrpc": "2.0", "id": key, "result": text_result(secret)} for key in [7, "7"]]
+        base = self.write_json("base.json", rows)
+        now = self.write_json("now.json", rows[::-1])
+        args = ("matrix", "--baseline", str(base), "--current", str(now))
+        same = self.run_cli(*args)
+        self.assertEqual((same.returncode, same.stderr), (0, b""))
+        self.assertEqual(json.loads(same.stdout)["regressions"], [])
+        for row in rows:
+            row["result"] = text_result(secret + " [truncated]")
+        for fmt in ("json", "markdown"):
+            self.write_json("now.json", rows)
+            first = self.run_cli(*args, "--format", fmt)
+            self.write_json("now.json", rows[::-1])
+            second = self.run_cli(*args, "--format", fmt)
+            for proc in (first, second):
+                self.assertEqual((proc.returncode, proc.stderr), (1, b""))
+                self.assertNotIn(secret.encode(), proc.stdout)
+                self.assertNotIn(str(self.dir).encode(), proc.stdout)
+            self.assertEqual(first.stdout, second.stdout)
+            if fmt == "json":
+                self.assertEqual({r["id"] for r in json.loads(first.stdout)["regressions"]}, {7, "7"})
+            else:
+                self.assertIn(b"| &#35;7 |", first.stdout)
+                self.assertIn(b"| 7 |", first.stdout)
+
+    def test_rpc_invalid_id_and_duplicate_never_echo_input(self):
+        for key, reason in [("private/path", "result_id"), ("private", "duplicate_id")]:
+            row = {"jsonrpc": "2.0", "id": key, "result": text_result("private")}
+            path = self.write_json("private.json", [row, row])
+            proc = self.run_cli("matrix", str(path), "--format", "markdown")
+            self.assertEqual((proc.returncode, proc.stderr), (2, b""))
+            self.assertNotIn(b"private", proc.stdout)
+            self.assertEqual(json.loads(proc.stdout)["reason"], reason)
+
     def test_markdown_report_is_deterministic(self):
         first = self.run_cli("matrix", "fixtures/matrix_compatible.json", "--format", "markdown")
         second = self.run_cli("matrix", "fixtures/matrix_compatible.json", "--format", "markdown")

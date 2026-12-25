@@ -29,7 +29,7 @@ class JsonNumber:
     def __init__(self, token):
         self._token = token
 
-    def is_integer(self):
+    def _digits_and_point(self):
         token = self._token
         index = 1 if token[0] == "-" else 0
         int_start = index
@@ -56,13 +56,31 @@ class JsonNumber:
             while index < len(token) and token[index].isdigit():
                 index += 1
             exponent = sign * int(token[exp_start:index])
-        digits = int_digits + frac_digits
-        point = len(int_digits) + exponent
+        return int_digits + frac_digits, len(int_digits) + exponent
+
+    def is_integer(self):
+        digits, point = self._digits_and_point()
         if point >= len(digits):
             return True
         if point <= 0:
             return all(digit == "0" for digit in digits)
         return all(digit == "0" for digit in digits[point:])
+
+    def bounded_integer(self, max_chars):
+        """Return an exact integer or None. Bound both token and expansion."""
+        if len(self._token) > max_chars:
+            return None
+        digits, point = self._digits_and_point()
+        if not digits.strip("0"):
+            return 0
+        sign = "-" if self._token.startswith("-") else ""
+        if point <= 0 or digits[point:].strip("0"):
+            return None
+        whole = digits[:point].lstrip("0")
+        padding = max(0, point - len(digits))
+        if len(sign) + len(whole) + padding > max_chars:
+            return None
+        return int(sign + whole + "0" * padding)
 
 
 def read_file(path, max_bytes=MAX_BYTES):
