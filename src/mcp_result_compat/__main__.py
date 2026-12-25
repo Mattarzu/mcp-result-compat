@@ -101,6 +101,16 @@ def read_file(path):
         os.close(directory)
 
 
+def _parse_hex4_escape(text, u_index):
+    """Parse ``uXXXX`` starting at the ``u``; return (code_unit, index_after)."""
+    hex_digits = text[u_index + 1:u_index + 5]
+    if len(hex_digits) != 4 or any(
+        digit not in "0123456789abcdefABCDEF" for digit in hex_digits
+    ):
+        raise InvalidFixture("invalid_json")
+    return int(hex_digits, 16), u_index + 5
+
+
 def _parse_string(text, start):
     if start >= len(text) or text[start] != '"':
         raise InvalidFixture("invalid_json")
@@ -130,13 +140,20 @@ def _parse_string(text, start):
             elif escaped == "t":
                 chunks.append("\t")
             elif escaped == "u":
-                hex_digits = text[index + 1:index + 5]
-                if len(hex_digits) != 4 or any(
-                    digit not in "0123456789abcdefABCDEF" for digit in hex_digits
-                ):
-                    raise InvalidFixture("invalid_json")
-                chunks.append(chr(int(hex_digits, 16)))
-                index += 4
+                code_unit, index = _parse_hex4_escape(text, index)
+                # Match json.loads: a high surrogate immediately followed by \uXXXX
+                # low surrogate becomes a single Unicode scalar value.
+                if 0xD800 <= code_unit <= 0xDBFF and text[index:index + 2] == "\\u":
+                    low, end = _parse_hex4_escape(text, index + 1)
+                    if 0xDC00 <= low <= 0xDFFF:
+                        code_unit = (
+                            0x10000
+                            + ((code_unit - 0xD800) << 10)
+                            + (low - 0xDC00)
+                        )
+                        index = end
+                chunks.append(chr(code_unit))
+                continue
             else:
                 raise InvalidFixture("invalid_json")
             index += 1

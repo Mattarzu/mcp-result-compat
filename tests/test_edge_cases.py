@@ -191,6 +191,25 @@ class EdgeCases(unittest.TestCase):
             ("INVALID", "invalid_json", []),
         )
 
+    def test_utf16_surrogate_pair_key_matches_literal_emoji(self):
+        # \ud83d\ude00 must combine to U+1F600 so it collides with literal 😀.
+        payload = (
+            b'{"schema":"mcp-result-compat/v1","cases":[{'
+            b'"id":"x","target_revision":"2026-07-28",'
+            b'"consumer":{"required":true,"root_type":"object"},'
+            b'"result":{"structuredContent":{"\\ud83d\\ude00":1,"\xf0\x9f\x98\x80":2}}}'
+            b"}]}"
+        )
+        path = self.write(payload)
+        proc = self.run_cli(path)
+        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(proc.stderr, b"")
+        report = json.loads(proc.stdout)
+        self.assertEqual(
+            (report["status"], report["reason"], report["cases"]),
+            ("INVALID", "duplicate_key", []),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
