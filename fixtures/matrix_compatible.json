@@ -1,0 +1,29 @@
+{
+  "schema": "mcp-result-matrix/v1",
+  "results": [
+    {
+      "id": "plain_text",
+      "result": {
+        "content": [{"type": "text", "text": "synthetic weather: mild"}],
+        "isError": false
+      }
+    },
+    {
+      "id": "tool_error",
+      "result": {
+        "content": [{"type": "text", "text": "departure date must be in the future"}],
+        "isError": true
+      }
+    },
+    {
+      "id": "multi_text",
+      "result": {
+        "content": [
+          {"type": "text", "text": "line one"},
+          {"type": "text", "text": "line two"}
+        ],
+        "isError": false
+      }
+    }
+  ]
+}

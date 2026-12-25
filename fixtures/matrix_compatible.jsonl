@@ -1,0 +1,2 @@
+{"id":"jsonl_text","result":{"content":[{"type":"text","text":"jsonl synthetic ok"}],"isError":false}}
+{"id":"jsonl_error","result":{"content":[{"type":"text","text":"synthetic tool error"}],"isError":true}}

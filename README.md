@@ -85,3 +85,30 @@ PYTHONPATH=src python -m mcp_result_compat fixtures/comparacion.json --formato m
 Muestra el estado general, una fila por caso y los conteos por estado.
 El JSON sigue siendo la salida por defecto, y los informes `INVALID` siempre
 salen en JSON. Los códigos de salida no dependen del formato.
+
+## Matriz de compatibilidad de envoltorios (offline)
+
+Comando adicional, de solo lectura, para resultados finales de herramientas MCP
+en JSON o JSONL. No abre sockets, no llama servicios y no modifica los archivos
+de entrada. Rechaza enlaces simbólicos y aplica un tope de 1 MiB y 500
+resultados. El CLI histórico (`CASES.json`, `--formato`) no cambia.
+
+```sh
+PYTHONPATH=src python -m mcp_result_compat matrix fixtures/matrix_compatible.json
+PYTHONPATH=src python -m mcp_result_compat matrix fixtures/matrix_compatible.jsonl --format markdown
+PYTHONPATH=src python -m mcp_result_compat matrix --baseline fixtures/matrix_baseline.json --current fixtures/matrix_current.json
+```
+
+Cada envoltorio se evalúa contra perfiles fijos: `legacy-2024-11-05`,
+`spec-2025-11-25`, `spec-2026-07-28`, `client-strict`, `client-text-only`,
+`client-size-capped` y `json-utf8-safe`. Cubren tipos de bloque, `isError`,
+`structuredContent` con copia textual, límites de tamaño/truncado y seguridad
+UTF-8/JSON.
+
+La comparación `--baseline`/`--current` marca regresiones si desaparece un
+resultado o un perfil, un perfil pasa de compatible a incompatible, cambia el
+tipo de contenido o de `structuredContent`, o aparece un truncado nuevo.
+
+Códigos: `0` compatible o sin regresiones; `1` incompatibilidad o regresión;
+`2` entrada, argumentos, symlink o tamaño inválidos. Los informes no copian
+payloads, secretos ni rutas. Biblioteca: `mcp_result_compat.matrix`.
