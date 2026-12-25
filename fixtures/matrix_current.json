@@ -1,0 +1,20 @@
+{
+  "schema": "mcp-result-matrix/v1",
+  "results": [
+    {
+      "id": "weather",
+      "result": {
+        "content": [{"type": "text", "text": "[21]"}],
+        "structuredContent": [21],
+        "isError": false
+      }
+    },
+    {
+      "id": "status",
+      "result": {
+        "content": [{"type": "text", "text": "service ready [truncated]"}],
+        "isError": false
+      }
+    }
+  ]
+}
