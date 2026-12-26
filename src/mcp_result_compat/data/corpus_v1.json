@@ -1,0 +1,1485 @@
+{
+  "cases": [
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "non_text_content",
+            "status": "INCOMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "unsupported_content_type",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "audio_block",
+      "kind": "interop",
+      "result": {
+        "content": [
+          {
+            "data": "QQ==",
+            "mimeType": "audio/wav",
+            "type": "audio"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "block_limit",
+            "status": "INCOMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "block_limit",
+      "kind": "breaking",
+      "result": {
+        "content": [
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          },
+          {
+            "text": "b",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "COMPATIBLE"
+      },
+      "id": "complete_result_type",
+      "kind": "interop",
+      "result": {
+        "content": [
+          {
+            "text": "ok",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "resultType": "complete"
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "content_not_array",
+            "status": "INCOMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "content_not_array",
+            "status": "INCOMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "content_not_array",
+            "status": "INCOMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "content_not_array",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "content_not_array",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "content_not_array",
+            "status": "INCOMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "content_not_array",
+      "kind": "breaking",
+      "result": {
+        "content": "text",
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "reason": "duplicate_id",
+        "status": "INVALID"
+      },
+      "id": "duplicate_id_records",
+      "kind": "malformed",
+      "raw": "[{\"id\":\"same\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"a\"}],\"isError\":false}},{\"id\":\"same\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"b\"}],\"isError\":false}}]"
+    },
+    {
+      "expect": {
+        "reason": "duplicate_key",
+        "status": "INVALID"
+      },
+      "id": "duplicate_key",
+      "kind": "malformed",
+      "raw": "{\"content\":[],\"content\":[],\"isError\":false}"
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "COMPATIBLE"
+      },
+      "id": "empty_content",
+      "kind": "interop",
+      "result": {
+        "content": [],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "non_text_content",
+            "status": "INCOMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "image_with_text",
+      "kind": "interop",
+      "result": {
+        "content": [
+          {
+            "data": "QQ==",
+            "mimeType": "image/png",
+            "type": "image"
+          },
+          {
+            "text": "chart",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "invalid_content_block",
+            "status": "INCOMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "invalid_content_block",
+            "status": "INCOMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "non_text_content",
+            "status": "INCOMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "invalid_content_block",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "invalid_content_block",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "invalid_content_block",
+            "status": "INCOMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "invalid_image_block",
+      "kind": "breaking",
+      "result": {
+        "content": [
+          {
+            "data": "QQ==",
+            "type": "image"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "reason": "invalid_json",
+        "status": "INVALID"
+      },
+      "id": "invalid_json",
+      "kind": "malformed",
+      "raw": "{\"content\":[}"
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "is_error_required",
+            "status": "INCOMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "structured_forbidden",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "is_error_missing",
+      "kind": "breaking",
+      "result": {
+        "content": [
+          {
+            "text": "{\"n\":1}",
+            "type": "text"
+          }
+        ],
+        "structuredContent": {
+          "n": 1
+        }
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "is_error_not_boolean",
+            "status": "INCOMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "is_error_not_boolean",
+            "status": "INCOMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "is_error_not_boolean",
+            "status": "INCOMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "is_error_not_boolean",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "is_error_not_boolean",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "is_error_not_boolean",
+            "status": "INCOMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "is_error_string",
+      "kind": "breaking",
+      "result": {
+        "content": [
+          {
+            "text": "nope",
+            "type": "text"
+          }
+        ],
+        "isError": "true"
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "non_text_content",
+            "status": "INCOMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "unsupported_content_type",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "legacy_audio",
+      "kind": "breaking",
+      "result": {
+        "content": [
+          {
+            "data": "QQ==",
+            "mimeType": "audio/wav",
+            "type": "audio"
+          },
+          {
+            "text": "clip",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "COMPATIBLE"
+      },
+      "id": "meta_field",
+      "kind": "interop",
+      "result": {
+        "_meta": {
+          "source": "synthetic"
+        },
+        "content": [
+          {
+            "text": "ok",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "missing_content",
+            "status": "INCOMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "missing_content",
+            "status": "INCOMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "missing_content",
+            "status": "INCOMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "missing_content",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "missing_content",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "missing_content",
+            "status": "INCOMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "missing_content",
+      "kind": "breaking",
+      "result": {
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "missing_text_fallback",
+            "status": "INCOMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "non_text_content",
+            "status": "INCOMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "structured_forbidden",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "missing_text_fallback",
+      "kind": "breaking",
+      "result": {
+        "content": [
+          {
+            "data": "QQ==",
+            "mimeType": "image/png",
+            "type": "image"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "n": 1
+        }
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "COMPATIBLE"
+      },
+      "id": "multi_text",
+      "kind": "interop",
+      "result": {
+        "content": [
+          {
+            "text": "line one",
+            "type": "text"
+          },
+          {
+            "text": "line two",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "COMPATIBLE"
+      },
+      "id": "plain_text",
+      "kind": "interop",
+      "result": {
+        "content": [
+          {
+            "text": "synthetic weather: mild",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "non_text_content",
+            "status": "INCOMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "unsupported_content_type",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "resource_link",
+      "kind": "interop",
+      "result": {
+        "content": [
+          {
+            "name": "note",
+            "type": "resource_link",
+            "uri": "file:///tmp/note.txt"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "non_text_content",
+            "status": "INCOMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "resource_text",
+      "kind": "interop",
+      "result": {
+        "content": [
+          {
+            "resource": {
+              "text": "note",
+              "uri": "file:///tmp/note.txt"
+            },
+            "type": "resource"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "reason": "result_shape",
+        "status": "INVALID"
+      },
+      "id": "result_not_object",
+      "kind": "malformed",
+      "raw": "[\"not-an-envelope\"]"
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "result_type_not_complete",
+            "status": "INCOMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "result_type_input",
+      "kind": "breaking",
+      "result": {
+        "content": [
+          {
+            "text": "need more",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "resultType": "input_required"
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "structured_not_object",
+            "status": "INCOMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "structured_forbidden",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "structured_not_object",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "structured_array_2026",
+      "kind": "interop",
+      "result": {
+        "content": [
+          {
+            "text": "[21]",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": [
+          21
+        ]
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "structured_not_object",
+            "status": "INCOMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "structured_forbidden",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "structured_not_object",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "structured_null",
+      "kind": "breaking",
+      "result": {
+        "content": [
+          {
+            "text": "null",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": null
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "structured_forbidden",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "structured_object_text",
+      "kind": "interop",
+      "result": {
+        "content": [
+          {
+            "text": "{\"temp_c\": 21}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "temp_c": 21
+        }
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "text_limit",
+            "status": "INCOMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "text_over_limit",
+      "kind": "breaking",
+      "result": {
+        "content": [
+          {
+            "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "COMPATIBLE"
+      },
+      "id": "tool_error",
+      "kind": "interop",
+      "result": {
+        "content": [
+          {
+            "text": "departure date must be in the future",
+            "type": "text"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "truncated_content",
+            "status": "INCOMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "truncated_marker",
+      "kind": "breaking",
+      "result": {
+        "content": [
+          {
+            "text": "partial output [truncated]",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "truncated_content",
+            "status": "INCOMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "truncated_meta",
+      "kind": "breaking",
+      "result": {
+        "_meta": {
+          "truncated": true
+        },
+        "content": [
+          {
+            "text": "partial",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "unknown_content_type",
+            "status": "INCOMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "unknown_content_type",
+            "status": "INCOMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "non_text_content",
+            "status": "INCOMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "unknown_content_type",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "unknown_content_type",
+            "status": "INCOMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "unknown_content_type",
+            "status": "INCOMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "unknown_content_type",
+      "kind": "breaking",
+      "result": {
+        "content": [
+          {
+            "data": "xx",
+            "type": "video"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "unknown_field",
+            "status": "INCOMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "unknown_field",
+      "kind": "breaking",
+      "result": {
+        "content": [
+          {
+            "text": "ok",
+            "type": "text"
+          }
+        ],
+        "extra": true,
+        "isError": false
+      }
+    },
+    {
+      "expect": {
+        "profiles": {
+          "client-size-capped": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-strict": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "client-text-only": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "json-utf8-safe": {
+            "reason": "unsafe_unicode",
+            "status": "INCOMPATIBLE"
+          },
+          "legacy-2024-11-05": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2025-11-25": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          },
+          "spec-2026-07-28": {
+            "reason": "ok",
+            "status": "COMPATIBLE"
+          }
+        },
+        "status": "INCOMPATIBLE"
+      },
+      "id": "unpaired_surrogate",
+      "kind": "breaking",
+      "raw": "{\"content\":[{\"type\":\"text\",\"text\":\"\\uD800\"}],\"isError\":false}"
+    }
+  ],
+  "corpus": "mcp-result-corpus",
+  "profiles": [
+    "legacy-2024-11-05",
+    "spec-2025-11-25",
+    "spec-2026-07-28",
+    "client-strict",
+    "client-text-only",
+    "client-size-capped",
+    "json-utf8-safe"
+  ],
+  "schema": "mcp-result-corpus/v1",
+  "version": "1.0.0"
+}

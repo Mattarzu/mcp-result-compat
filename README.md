@@ -161,3 +161,27 @@ y `compare_records`. La lista de perfiles debe ser no vacía y sin duplicados.
 
 Si la comparación conserva incompatibilidades anteriores, devuelve 1 incluso
 sin regresiones nuevas. El Markdown incluye los perfiles y motivos afectados.
+
+## Corpus de regresión e informes offline
+
+Un comando valida el corpus versionado integrado contra los siete perfiles.
+El corpus cubre interoperabilidad válida, bordes que rompen clientes y
+payloads malformados. Los informes no copian payloads.
+
+```sh
+export PYTHONPATH=src
+python -m mcp_result_compat corpus
+python -m mcp_result_compat corpus --format markdown
+python -m mcp_result_compat corpus --format html
+python -m mcp_result_compat matrix fixtures/matrix_compatible.json --format html
+python -m mcp_result_compat diff --baseline fixtures/matrix_baseline.json --current fixtures/matrix_current.json --format json
+python -m mcp_result_compat report fixtures/matrix_compatible.json --format html
+```
+
+`--format` admite `json`, `markdown` y `html`. El HTML es un documento
+autocontenido, con CSS inline y cada valor escapado; no incluye scripts ni
+recursos externos. `report` reexporta un informe JSON ya guardado o evalúa un
+fixture de resultados. Contrato, perfiles y códigos: [docs/matrix-corpus.md](docs/matrix-corpus.md).
+
+Códigos del corpus y de `diff`/`report`: `0` compatible o sin regresiones;
+`1` incompatibilidad o expectativa congelada incumplida; `2` entrada inválida.

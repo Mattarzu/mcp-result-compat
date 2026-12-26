@@ -1,10 +1,15 @@
 """Offline compatibility matrix and baseline comparator for MCP tool results."""
 import argparse
-import json
 import os
 import sys
 
 from mcp_result_compat.codec import InvalidFixture, JsonNumber, SAFE_ID, parse_json, read_file
+from mcp_result_compat.report import (
+    REPORT_FORMATS,
+    markdown_cell as render_markdown_cell,
+    render_matrix_markdown,
+    render_report,
+)
 
 MATRIX_SCHEMA = "mcp-result-matrix/v1"
 MAX_MATRIX_BYTES = 1_048_576
@@ -146,6 +151,10 @@ def _records_from_jsonl(text, require_id):
         _invalid("no_results")
     _index_records(records)
     return records
+
+
+def records_from_value(value, *, require_id=False):
+    return _records_from_json(value, require_id)
 
 
 def load_results(path, *, require_id=False):
@@ -475,68 +484,11 @@ def compare_records(baseline_records, current_records, *, profiles=None):
 
 
 def markdown_cell(value):
-    if type(value) is int:
-        value = f"#{value}"
-    return "".join(
-        char if char == " " or (char.isascii() and char.isalnum()) else f"&#{ord(char)};"
-        for char in str(value)
-    )
+    return render_markdown_cell(value)
 
 
 def render_markdown(report):
-    lines = [
-        "# MCP tool-result compatibility matrix",
-        "",
-        f"Estado: {markdown_cell(report['status'])}",
-        f"Mode: {markdown_cell(report['mode'])}",
-        "",
-    ]
-    if report["profiles"] != list(PROFILE_IDS):
-        lines += ["Perfiles elegidos · " + ", ".join(map(markdown_cell, report["profiles"])), ""]
-    if report["mode"] == "matrix":
-        lines += [
-            "| Result | Profile | Status | Reason |",
-            "| --- | --- | --- | --- |",
-        ]
-        for result in report["results"]:
-            for profile in result["profiles"]:
-                cells = (
-                    markdown_cell(result["id"]),
-                    markdown_cell(profile["id"]),
-                    markdown_cell(profile["status"]),
-                    markdown_cell(profile["reason"]),
-                )
-                lines.append("| " + " | ".join(cells) + " |")
-    else:
-        lines += [
-            "| Result | Kind | Profile | Reason |",
-            "| --- | --- | --- | --- |",
-        ]
-        if report["regressions"]:
-            for item in report["regressions"]:
-                cells = (
-                    markdown_cell(item["id"]),
-                    markdown_cell(item["kind"]),
-                    markdown_cell(item.get("profile", "")),
-                    markdown_cell(item["reason"]),
-                )
-                lines.append("| " + " | ".join(cells) + " |")
-        else:
-            lines.append("|  | none |  |  |")
-        if report["current"]["status"] == "INCOMPATIBLE":
-            lines += [
-                "",
-                "## Incompatibilidades actuales",
-                "",
-                "| Result | Profile | Reason |",
-                "| --- | --- | --- |",
-            ]
-            for result in report["current"]["results"]:
-                for profile in result["profiles"]:
-                    if profile["status"] == "INCOMPATIBLE":
-                        cells = (result["id"], profile["id"], profile["reason"])
-                        lines.append("| " + " | ".join(map(markdown_cell, cells)) + " |")
-    return "\n".join(lines)
+    return render_matrix_markdown(report)
 
 
 def invalid_report(reason):
@@ -568,10 +520,7 @@ class _Parser(argparse.ArgumentParser):
 
 def _emit(report, fmt):
     try:
-        if fmt == "markdown" and report["status"] != "INVALID":
-            print(render_markdown(report))
-        else:
-            print(json.dumps(report, sort_keys=True, separators=(",", ":"), ensure_ascii=True))
+        print(render_report(report, fmt))
         sys.stdout.flush()
     except OSError:
         _silence_stdout()
@@ -587,7 +536,7 @@ def main(argv=None):
                         help="Check only the selected profile(s). Repeat once per target.")
     parser.add_argument("--require-id", action="store_true",
                         help="Reject missing or null IDs instead of matching by position.")
-    parser.add_argument("--format", choices=("json", "markdown"), default="json")
+    parser.add_argument("--format", choices=REPORT_FORMATS, default="json")
     try:
         args = parser.parse_args(argv)
         fmt = args.format
