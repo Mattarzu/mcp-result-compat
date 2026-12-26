@@ -109,6 +109,55 @@ La comparación `--baseline`/`--current` marca regresiones si desaparece un
 resultado o un perfil, un perfil pasa de compatible a incompatible, cambia el
 tipo de contenido o de `structuredContent`, o aparece un truncado nuevo.
 
-Códigos: `0` compatible o sin regresiones; `1` incompatibilidad o regresión;
+La matriz empareja por ID. Para comparar archivos en distinto orden, usá IDs
+sintéticos, únicos y estables. Los IDs aparecen en el informe y deben estar
+libres de datos privados.
+
+- Los IDs de texto cumplen `[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}`. Si una respuesta
+  JSON-RPC 2.0 está dentro de un caso con ID propio, prevalece el ID del caso.
+- Las respuestas JSON-RPC también admiten números enteros exactos. Tanto el
+  número de entrada como su escritura entera con signo admiten hasta 64
+  caracteres. `7`, `7.0` y `7e0` son el mismo ID, distinto de `"7"`. El JSON
+  conserva el tipo. En Markdown el entero se muestra como `#7`. Si el lector
+  JSON redondea enteros grandes, usá IDs de texto en ambos archivos.
+- Si falta el ID o es `null`, se conserva `item-N` en JSON o `line-N` en JSONL.
+  En esos casos la identidad depende de la posición.
+- Un ID inválido produce `result_id` y una colisión produce `duplicate_id`,
+  incluso si coincide con un ID posicional. Ambos devuelven `INVALID` sin
+  incluir el dato rechazado.
+
+Códigos: `0` compatible y sin regresiones; `1` incompatibilidad o regresión;
 `2` entrada, argumentos, symlink o tamaño inválidos. Los informes no copian
 payloads, secretos ni rutas. Biblioteca: `mcp_result_compat.matrix`.
+
+### Perfiles de destino e identidad explícita
+
+Para evaluar los clientes de un despliegue, repetí `--profile` una vez por
+perfil. Sin la opción se mantienen los siete perfiles. Los dos lados de una
+comparación usan la misma selección, en el orden canónico. Un perfil desconocido
+o repetido invalida la invocación. El informe indica los perfiles elegidos
+para que quede claro el alcance del resultado.
+
+```sh
+export PYTHONPATH=src
+python -m mcp_result_compat matrix fixtures/matrix_baseline.json \
+  --profile spec-2026-07-28 --profile client-strict --require-id
+python -m mcp_result_compat matrix \
+  --baseline fixtures/matrix_baseline.json --current fixtures/matrix_current.json \
+  --profile spec-2026-07-28 --require-id --format markdown
+```
+
+El primer ejemplo devuelve 0. El segundo devuelve 1 porque cambió el tipo de
+`structuredContent` y apareció un truncado. Aunque un perfil acepte ambos
+tipos, el comparador conserva esos controles de regresión, al igual que los
+de desaparición de resultados y cambios de bloques.
+
+Usá `--require-id` en CI para rechazar entradas sin identificador explícito
+o con ID nulo (`missing_id`, salida 2). Se aplica a JSON y JSONL, incluidos
+ambos archivos en la comparación. Las etiquetas explícitas de caso siguen
+teniendo prioridad sobre los IDs de transporte. La biblioteca admite
+`load_results(path, require_id=True)` y `profiles=[...]` en `evaluate_records`
+y `compare_records`. La lista de perfiles debe ser no vacía y sin duplicados.
+
+Si la comparación conserva incompatibilidades anteriores, devuelve 1 incluso
+sin regresiones nuevas. El Markdown incluye los perfiles y motivos afectados.

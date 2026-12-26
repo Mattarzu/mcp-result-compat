@@ -2,17 +2,16 @@
 import argparse
 import json
 import os
-import re
 import sys
 
-from mcp_result_compat.codec import InvalidFixture, JsonNumber, parse_json, read_file
+from mcp_result_compat.codec import InvalidFixture, JsonNumber, SAFE_ID, parse_json, read_file
 
 MATRIX_SCHEMA = "mcp-result-matrix/v1"
 MAX_MATRIX_BYTES = 1_048_576
 MAX_RECORDS = 500
+MAX_ID_CHARS = 64
 TEXT_LIMIT = 8_192
 MAX_BLOCKS = 32
-SAFE_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}\Z")
 TRUNCATION_MARKERS = ("[truncated]", "(truncated)", "...truncated", "…[truncated]")
 PROFILE_IDS = (
     "legacy-2024-11-05",
@@ -26,6 +25,8 @@ PROFILE_IDS = (
 LEGACY_TYPES = frozenset({"text", "image", "resource"})
 MODERN_TYPES = frozenset({"text", "image", "audio", "resource", "resource_link"})
 STRICT_FIELDS = frozenset({"content", "structuredContent", "isError", "_meta", "resultType"})
+
+
 class MatrixInvalid(ValueError):
     """Carries a constant reason code, never data from the input."""
 
@@ -48,12 +49,34 @@ def _parse(text):
         _invalid(str(exc))
 
 
-def _safe_id(value, fallback):
-    if value is None:
+def _safe_id(value, fallback=None, *, allow_integer=False):
+    if value is None and fallback is not None:
         return fallback
+    if allow_integer and type(value) is int:
+        # Count the minus sign and never stringify an unbounded caller-supplied int.
+        if -(10 ** (MAX_ID_CHARS - 1)) < value < 10 ** MAX_ID_CHARS:
+            return value
     if not isinstance(value, str) or not SAFE_ID.fullmatch(value):
         _invalid("result_id")
     return value
+
+
+def _id_key(value):
+    # Keep numeric and textual IDs distinct, including 7 and "7".
+    return (isinstance(value, str), value)
+
+
+def _index_records(records):
+    """Index validated records without silently overwriting a duplicate."""
+    by_id = {}
+    for record in records:
+        if not isinstance(record, dict) or not isinstance(record.get("result"), dict):
+            _invalid("result_shape")
+        key = _safe_id(record.get("id"), allow_integer=True)
+        if key in by_id:
+            _invalid("duplicate_id")
+        by_id[key] = record["result"]
+    return by_id
 
 
 def _unwrap_envelope(value):
@@ -62,37 +85,38 @@ def _unwrap_envelope(value):
     if "jsonrpc" in value:
         if value.get("jsonrpc") != "2.0" or not isinstance(value.get("result"), dict):
             _invalid("result_shape")
-        return None, value["result"]
+        return value.get("id"), value["result"]
     if "result" in value and "content" not in value:
         result = value["result"]
         if not isinstance(result, dict):
             _invalid("result_shape")
-        extra = set(value) - {"id", "result"}
-        if extra:
+        if "id" not in value and set(value) != {"result"}:
             _invalid("result_shape")
         return value.get("id"), result
-    return value.get("id") if "id" in value and "content" not in value else None, value
+    if "id" in value and "content" in value:
+        return value["id"], {key: item for key, item in value.items() if key != "id"}
+    return value.get("id"), value
 
 
 def _as_record(value, fallback_id):
-    if isinstance(value, dict) and value.get("jsonrpc") == "2.0":
-        record_id, envelope = _unwrap_envelope(value)
-        return {"id": _safe_id(record_id, fallback_id), "result": envelope}
-    if isinstance(value, dict) and set(value) >= {"id", "result"} and "content" not in value:
-        result = value["result"]
-        if isinstance(result, dict) and result.get("jsonrpc") == "2.0" and isinstance(result.get("result"), dict):
-            result = result["result"]
-        if not isinstance(result, dict):
-            _invalid("result_shape")
-        return {"id": _safe_id(value["id"], fallback_id), "result": result}
-    record_id, envelope = _unwrap_envelope(value)
-    if record_id is None and isinstance(value, dict) and "id" in value and "content" in value:
-        record_id = value.get("id")
-        envelope = {key: item for key, item in value.items() if key != "id"}
-    return {"id": _safe_id(record_id, fallback_id), "result": envelope}
+    record_id, result = _unwrap_envelope(value)
+    from_rpc = "jsonrpc" in value
+    if not from_rpc and result.get("jsonrpc") == "2.0":
+        rpc_id, result = _unwrap_envelope(result)
+        # An explicit fixture label is stable across different transport IDs.
+        if record_id is None:
+            record_id = rpc_id
+            from_rpc = True
+    if record_id is None and fallback_id is None:
+        _invalid("missing_id")
+    if from_rpc and isinstance(record_id, JsonNumber):
+        record_id = record_id.bounded_integer(MAX_ID_CHARS)
+        if record_id is None:
+            _invalid("result_id")
+    return {"id": _safe_id(record_id, fallback_id, allow_integer=from_rpc), "result": result}
 
 
-def _records_from_json(value):
+def _records_from_json(value, require_id):
     if isinstance(value, list):
         items = value
     elif isinstance(value, dict) and value.get("schema") == MATRIX_SCHEMA:
@@ -105,30 +129,26 @@ def _records_from_json(value):
         _invalid("no_results")
     if len(items) > MAX_RECORDS:
         _invalid("record_limit")
-    records = [_as_record(item, f"item-{index}") for index, item in enumerate(items, start=1)]
-    ids = [item["id"] for item in records]
-    if len(set(ids)) != len(ids):
-        _invalid("duplicate_id")
+    records = [_as_record(item, None if require_id else f"item-{index}") for index, item in enumerate(items, start=1)]
+    _index_records(records)
     return records
 
 
-def _records_from_jsonl(text):
+def _records_from_jsonl(text, require_id):
     records = []
     for index, line in enumerate(text.splitlines(), start=1):
         if not line.strip():
             continue
-        records.append(_as_record(_parse(line), f"line-{index}"))
+        records.append(_as_record(_parse(line), None if require_id else f"line-{index}"))
         if len(records) > MAX_RECORDS:
             _invalid("record_limit")
     if not records:
         _invalid("no_results")
-    ids = [item["id"] for item in records]
-    if len(set(ids)) != len(ids):
-        _invalid("duplicate_id")
+    _index_records(records)
     return records
 
 
-def load_results(path):
+def load_results(path, *, require_id=False):
     try:
         data = read_file(path, MAX_MATRIX_BYTES)
     except InvalidFixture as exc:
@@ -141,14 +161,14 @@ def load_results(path):
     text = _decode(data)
     name = str(path).lower()
     if name.endswith(".jsonl"):
-        return _records_from_jsonl(text)
+        return _records_from_jsonl(text, require_id)
     try:
-        return _records_from_json(_parse(text))
+        return _records_from_json(_parse(text), require_id)
     except MatrixInvalid as exc:
         if str(exc) != "invalid_json":
             raise
         if "\n" in text.strip():
-            return _records_from_jsonl(text)
+            return _records_from_jsonl(text, require_id)
         raise
 
 
@@ -348,22 +368,36 @@ def evaluate_profile(profile, envelope):
     raise MatrixInvalid("unknown_profile")
 
 
-def evaluate_records(records):
+def _select_profiles(requested):
+    """Canonical order, regardless of CLI order. Never evaluate an empty policy."""
+    if requested is None:
+        return PROFILE_IDS
+    if not isinstance(requested, (list, tuple)) or not requested:
+        _invalid("invalid_profiles")
+    if any(profile not in PROFILE_IDS for profile in requested):
+        _invalid("unknown_profile")
+    if len(set(requested)) != len(requested):
+        _invalid("duplicate_profile")
+    return tuple(profile for profile in PROFILE_IDS if profile in requested)
+
+
+def evaluate_records(records, *, profiles=None):
+    return _evaluate_by_id(_index_records(records), _select_profiles(profiles))
+
+
+def _evaluate_by_id(by_id, selected):
     results = []
-    for record in records:
-        envelope = record["result"]
-        if not isinstance(envelope, dict):
-            _invalid("result_shape")
-        profiles = [evaluate_profile(profile, envelope) for profile in PROFILE_IDS]
+    for key, envelope in by_id.items():
+        profiles = [evaluate_profile(profile, envelope) for profile in selected]
         status = "INCOMPATIBLE" if any(item["status"] == "INCOMPATIBLE" for item in profiles) else "COMPATIBLE"
-        results.append({"id": record["id"], "status": status, "profiles": profiles})
-    results.sort(key=lambda item: item["id"])
+        results.append({"id": key, "status": status, "profiles": profiles})
+    results.sort(key=lambda item: _id_key(item["id"]))
     overall = "INCOMPATIBLE" if any(item["status"] == "INCOMPATIBLE" for item in results) else "COMPATIBLE"
     return {
         "schema": MATRIX_SCHEMA,
         "mode": "matrix",
         "status": overall,
-        "profiles": list(PROFILE_IDS),
+        "profiles": list(selected),
         "results": results,
     }
 
@@ -372,22 +406,23 @@ def _profile_map(result_report):
     return {item["id"]: item for item in result_report["profiles"]}
 
 
-def compare_records(baseline_records, current_records):
-    baseline = evaluate_records(baseline_records)
-    current = evaluate_records(current_records)
+def compare_records(baseline_records, current_records, *, profiles=None):
+    selected = _select_profiles(profiles)
+    baseline_src = _index_records(baseline_records)
+    current_src = _index_records(current_records)
+    baseline = _evaluate_by_id(baseline_src, selected)
+    current = _evaluate_by_id(current_src, selected)
     baseline_by_id = {item["id"]: item for item in baseline["results"]}
     current_by_id = {item["id"]: item for item in current["results"]}
-    baseline_src = {item["id"]: item["result"] for item in baseline_records}
-    current_src = {item["id"]: item["result"] for item in current_records}
     regressions = []
 
-    for result_id in sorted(baseline_by_id):
+    for result_id in baseline_by_id:
         if result_id not in current_by_id:
             regressions.append({"id": result_id, "kind": "dropped_envelope", "reason": "missing_in_current"})
             continue
         before = _profile_map(baseline_by_id[result_id])
         after = _profile_map(current_by_id[result_id])
-        for profile in PROFILE_IDS:
+        for profile in selected:
             if profile not in after:
                 regressions.append({
                     "id": result_id, "kind": "dropped_profile", "profile": profile, "reason": "missing_profile",
@@ -417,11 +452,11 @@ def compare_records(baseline_records, current_records):
         if _truncated(current_src[result_id]) and not _truncated(baseline_src[result_id]):
             regressions.append({"id": result_id, "kind": "unexpected_truncation", "reason": "truncated_content"})
 
-    for result_id in sorted(set(current_by_id) - set(baseline_by_id)):
+    for result_id in current_by_id.keys() - baseline_by_id.keys():
         if current_by_id[result_id]["status"] != "COMPATIBLE":
             regressions.append({"id": result_id, "kind": "new_failing_envelope", "reason": "current_incompatible"})
 
-    regressions.sort(key=lambda item: (item["id"], item["kind"], item.get("profile", ""), item["reason"]))
+    regressions.sort(key=lambda item: (_id_key(item["id"]), item["kind"], item.get("profile", ""), item["reason"]))
     if regressions:
         status = "REGRESSION"
     elif current["status"] != "COMPATIBLE":
@@ -432,7 +467,7 @@ def compare_records(baseline_records, current_records):
         "schema": MATRIX_SCHEMA,
         "mode": "compare",
         "status": status,
-        "profiles": list(PROFILE_IDS),
+        "profiles": list(selected),
         "regressions": regressions,
         "baseline": {"status": baseline["status"], "results": baseline["results"]},
         "current": {"status": current["status"], "results": current["results"]},
@@ -440,6 +475,8 @@ def compare_records(baseline_records, current_records):
 
 
 def markdown_cell(value):
+    if type(value) is int:
+        value = f"#{value}"
     return "".join(
         char if char == " " or (char.isascii() and char.isalnum()) else f"&#{ord(char)};"
         for char in str(value)
@@ -454,6 +491,8 @@ def render_markdown(report):
         f"Mode: {markdown_cell(report['mode'])}",
         "",
     ]
+    if report["profiles"] != list(PROFILE_IDS):
+        lines += ["Perfiles elegidos · " + ", ".join(map(markdown_cell, report["profiles"])), ""]
     if report["mode"] == "matrix":
         lines += [
             "| Result | Profile | Status | Reason |",
@@ -483,7 +522,20 @@ def render_markdown(report):
                 )
                 lines.append("| " + " | ".join(cells) + " |")
         else:
-            lines.append("|  | none |  | ok |")
+            lines.append("|  | none |  |  |")
+        if report["current"]["status"] == "INCOMPATIBLE":
+            lines += [
+                "",
+                "## Incompatibilidades actuales",
+                "",
+                "| Result | Profile | Reason |",
+                "| --- | --- | --- |",
+            ]
+            for result in report["current"]["results"]:
+                for profile in result["profiles"]:
+                    if profile["status"] == "INCOMPATIBLE":
+                        cells = (result["id"], profile["id"], profile["reason"])
+                        lines.append("| " + " | ".join(map(markdown_cell, cells)) + " |")
     return "\n".join(lines)
 
 
@@ -526,25 +578,37 @@ def _emit(report, fmt):
 
 
 def main(argv=None):
-    parser = _Parser(description="Offline MCP tool-result compatibility matrix.", add_help=True)
+    parser = _Parser(description="Offline MCP tool-result compatibility matrix.", add_help=True, allow_abbrev=False)
     parser.add_argument("fixture", nargs="?", metavar="RESULTS.json")
     parser.add_argument("--input", dest="input_path")
     parser.add_argument("--baseline")
     parser.add_argument("--current")
+    parser.add_argument("--profile", action="append", choices=PROFILE_IDS,
+                        help="Check only the selected profile(s). Repeat once per target.")
+    parser.add_argument("--require-id", action="store_true",
+                        help="Reject missing or null IDs instead of matching by position.")
     parser.add_argument("--format", choices=("json", "markdown"), default="json")
     try:
         args = parser.parse_args(argv)
         fmt = args.format
-        positional = args.input_path or args.fixture
+        if args.input_path is not None and args.fixture is not None:
+            _invalid("invalid_arguments")
+        positional = args.input_path if args.input_path is not None else args.fixture
         compare = args.baseline is not None or args.current is not None
         if compare:
-            if positional or not args.baseline or not args.current:
+            if positional is not None or not args.baseline or not args.current:
                 raise MatrixInvalid("invalid_arguments")
-            report = compare_records(load_results(args.baseline), load_results(args.current))
+            report = compare_records(
+                load_results(args.baseline, require_id=args.require_id),
+                load_results(args.current, require_id=args.require_id),
+                profiles=args.profile,
+            )
         else:
             if not positional:
                 raise MatrixInvalid("invalid_arguments")
-            report = evaluate_records(load_results(positional))
+            report = evaluate_records(
+                load_results(positional, require_id=args.require_id), profiles=args.profile,
+            )
     except MatrixInvalid as exc:
         report = invalid_report(str(exc))
         fmt = "json"

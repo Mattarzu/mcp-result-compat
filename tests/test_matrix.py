@@ -25,6 +25,10 @@ def record(result_id, result):
     return {"id": result_id, "result": result}
 
 
+def rpc(result_id, text="ok"):
+    return {"jsonrpc": "2.0", "id": result_id, "result": text_result(text)}
+
+
 class MatrixLibrary(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -152,7 +156,107 @@ class MatrixLibrary(unittest.TestCase):
         }
         path = self.write("rpc.json", json.dumps(payload))
         loaded = load_results(path)
+        self.assertEqual(loaded[0]["id"], 7)
         self.assertEqual(loaded[0]["result"]["content"][0]["text"], "rpc")
+
+    def test_rpc_reordering_cannot_create_or_hide_a_regression(self):
+        a, b = rpc("read-A"), rpc("read-B", "partial [truncated]")
+        path = self.write("base.json", json.dumps({"schema": MATRIX_SCHEMA, "results": [a, b]}))
+        base = load_results(path)
+        self.assertEqual([row["id"] for row in base], ["read-A", "read-B"])
+        swapped = load_results(self.write("swap.jsonl", json.dumps(b) + "\n\n" + json.dumps(a)))
+        self.assertEqual(compare_records(base, swapped), compare_records(base, base))
+        self.assertEqual(compare_records(base, swapped)["regressions"], [])
+
+        changed = [rpc("read-B"), rpc("read-A", "partial [truncated]")]
+        current = load_results(self.write("changed.json", json.dumps(changed)))
+        report = compare_records(base, current)
+        self.assertEqual(report["status"], "REGRESSION")
+        self.assertEqual([(r["id"], r["kind"]) for r in report["regressions"]], [
+            ("read-A", "profile_regressed"), ("read-A", "unexpected_truncation"),
+        ])
+        self.assertEqual(report, compare_records(base[::-1], current[::-1]))
+
+    def test_rpc_typed_ids_and_exact_integers(self):
+        ids = ["7", 7, 0, -11, 9007199254740993, 9007199254740992, "A" * 64]
+        rows = [rpc(key) for key in ids]
+        base = load_results(self.write("base.json", json.dumps(rows)))
+        self.assertEqual([row["id"] for row in base], ids)
+        now = load_results(self.write("now.json", json.dumps(rows[::-1])))
+        self.assertEqual(compare_records(base, now), compare_records(base, base))
+        # A change of ID type must not silently match the old result.
+        self.assertEqual(compare_records(base[1:2], base[:1])["regressions"], [
+            {"id": 7, "kind": "dropped_envelope", "reason": "missing_in_current"},
+        ])
+
+    def test_rpc_integer_forms_are_exact_and_bounded(self):
+        for token, expected in [
+            ("-0", 0), ("7.0", 7), ("0.007e3", 7), ("-120e-1", -12),
+            ("1e63", 10**63), ("-1e62", -(10**62)),
+        ]:
+            with self.subTest(token=token):
+                raw = '{"jsonrpc":"2.0","id":' + token + ',"result":{}}'
+                key = load_results(self.write("rpc.json", raw))[0]["id"]
+                self.assertIs(type(key), int)
+                self.assertEqual(key, expected)
+
+    def test_rpc_duplicate_ids_in_json_and_jsonl(self):
+        for left, right in [
+            (rpc("read-A"), rpc("read-A", "different")),
+            (rpc("read-A"), record("read-A", text_result())),
+            (rpc(7), rpc(7.0)), (rpc(0), rpc(-0.0)),
+        ]:
+            for name, raw in [("rows.json", json.dumps([left, right])),
+                              ("rows.jsonl", json.dumps(left) + "\n" + json.dumps(right))]:
+                with self.subTest(name=name, key=left["id"]):
+                    with self.assertRaisesRegex(MatrixInvalid, "^duplicate_id$"):
+                        load_results(self.write(name, raw))
+
+    def test_rpc_missing_and_null_keep_positional_ids(self):
+        rows = [{"jsonrpc": "2.0", "result": text_result()}, rpc(None)]
+        data = json.dumps(rows[0]) + "\n\n" + json.dumps(rows[1])
+        self.assertEqual([r["id"] for r in load_results(self.write("r.json", json.dumps(rows)))],
+                         ["item-1", "item-2"])
+        self.assertEqual([r["id"] for r in load_results(self.write("r.jsonl", data))],
+                         ["line-1", "line-3"])
+        with self.assertRaisesRegex(MatrixInvalid, "^duplicate_id$"):
+            load_results(self.write("collision.json", json.dumps([rows[0], rpc("item-1")])))
+
+    def test_rpc_unsafe_or_invalid_id_rejected_without_echo(self):
+        for key in [False, True, {}, [], 1.5, "", "x" * 65, "a\nb", "../private", "á", "a|b"]:
+            with self.subTest(key=key):
+                with self.assertRaisesRegex(MatrixInvalid, "^result_id$"):
+                    load_results(self.write("bad.json", json.dumps(rpc(key))))
+        for token in ["1.0000000000000000001", "1e64", "-1e63", "1e9999999999999999", "1e" + "9" * 5000, "8" * 65]:
+            raw = '{"jsonrpc":"2.0","id":' + token + ',"result":{}}'
+            with self.assertRaisesRegex(MatrixInvalid, "^result_id$"):
+                load_results(self.write("bad.json", raw))
+        with self.assertRaisesRegex(MatrixInvalid, "^result_id$"):
+            load_results(self.write("plain.json", json.dumps(record(7, text_result()))))
+
+    def test_fixture_id_takes_precedence_over_nested_rpc_id(self):
+        wrapped = record("case-A", rpc("transport"))
+        self.assertEqual(load_results(self.write("nested.json", json.dumps(wrapped))),
+                         [record("case-A", text_result())])
+        del wrapped["id"]
+        self.assertEqual(load_results(self.write("nested.json", json.dumps(wrapped))),
+                         [record("transport", text_result())])
+
+    def test_invalid_rpc_does_not_bypass_shape_checks_as_a_plain_record(self):
+        for row in [dict(rpc("id"), jsonrpc="1.0"), dict(rpc("id"), result=[])]:
+            with self.assertRaisesRegex(MatrixInvalid, "^result_shape$"):
+                load_results(self.write("rpc.json", json.dumps(row)))
+
+    def test_library_rejects_invalid_normalized_ids_without_echo(self):
+        for key in [None, False, [], {}, "../private", 10**1000]:
+            with self.assertRaisesRegex(MatrixInvalid, "^result_id$"):
+                evaluate_records([record(key, text_result())])
+
+    def test_compare_rejects_duplicate_records_before_indexing(self):
+        rows = [record("same", text_result()), record("same", text_result("[truncated]"))]
+        for base, now in [(rows, rows[:1]), (rows[:1], rows)]:
+            with self.assertRaisesRegex(MatrixInvalid, "^duplicate_id$"):
+                compare_records(base, now)
 
     def test_symlink_and_oversize_are_invalid(self):
         target = self.write("real.json", json.dumps(text_result()))
