@@ -12,6 +12,8 @@ from mcp_result_compat.codec import (
     parse_json,
     read_file,
 )
+from mcp_result_compat.commands import diff_main, report_main
+from mcp_result_compat.corpus import main as corpus_main
 from mcp_result_compat.matrix import main as matrix_main
 
 MAX_CASES = 100
@@ -141,6 +143,12 @@ def main(argv=None):
     argv_list = sys.argv[1:] if argv is None else list(argv)
     if argv_list[:1] == ["matrix"]:
         return matrix_main(argv_list[1:])
+    if argv_list[:1] == ["corpus"]:
+        return corpus_main(argv_list[1:])
+    if argv_list[:1] == ["diff"]:
+        return diff_main(argv_list[1:])
+    if argv_list[:1] == ["report"]:
+        return report_main(argv_list[1:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fixture", metavar="CASES.json")
     parser.add_argument("--formato", choices=("json", "md"), default="json", help=argparse.SUPPRESS)
