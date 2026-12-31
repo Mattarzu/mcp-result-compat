@@ -122,6 +122,8 @@ libres de datos privados.
   JSON redondea enteros grandes, usá IDs de texto en ambos archivos.
 - Si falta el ID o es `null`, se conserva `item-N` en JSON o `line-N` en JSONL.
   En esos casos la identidad depende de la posición.
+  En JSONL los separadores Unicode U+0085, U+2028 y U+2029 dentro de una
+  cadena se conservan y no alteran la numeración de las líneas.
 - Un ID inválido produce `result_id` y una colisión produce `duplicate_id`,
   incluso si coincide con un ID posicional. Ambos devuelven `INVALID` sin
   incluir el dato rechazado.

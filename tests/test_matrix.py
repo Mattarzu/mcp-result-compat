@@ -148,6 +148,17 @@ class MatrixLibrary(unittest.TestCase):
         loaded = load_results(jsonl_path)
         self.assertEqual([item["id"] for item in loaded], ["one", "line-2"])
 
+    def test_jsonl_preserves_unicode_separators_inside_strings(self):
+        first = text_result("a\u0085b\u2028c\u2029d")
+        second = text_result("next")
+        rows = json.dumps(first, ensure_ascii=False) + "\r\n\r\n" + json.dumps(second)
+        for name in ("rows.jsonl", "autodetect.json"):
+            with self.subTest(name=name):
+                self.assertEqual(load_results(self.write(name, rows)), [
+                    record("line-1", first),
+                    record("line-3", second),
+                ])
+
     def test_jsonrpc_wrapper_is_unwrapped(self):
         payload = {
             "jsonrpc": "2.0",
