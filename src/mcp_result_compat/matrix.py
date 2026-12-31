@@ -54,7 +54,12 @@ def _parse(text):
         _invalid(str(exc))
 
 
-def _safe_id(value, fallback=None, *, allow_integer=False):
+def normalize_result_id(value, fallback=None, *, allow_integer=False):
+    """Share exact ID handling between fixtures and saved matrix reports."""
+    if allow_integer and isinstance(value, JsonNumber):
+        value = value.bounded_integer(MAX_ID_CHARS)
+        if value is None:
+            _invalid("result_id")
     if value is None and fallback is not None:
         return fallback
     if allow_integer and type(value) is int:
@@ -77,7 +82,7 @@ def _index_records(records):
     for record in records:
         if not isinstance(record, dict) or not isinstance(record.get("result"), dict):
             _invalid("result_shape")
-        key = _safe_id(record.get("id"), allow_integer=True)
+        key = normalize_result_id(record.get("id"), allow_integer=True)
         if key in by_id:
             _invalid("duplicate_id")
         by_id[key] = record["result"]
@@ -114,11 +119,8 @@ def _as_record(value, fallback_id):
             from_rpc = True
     if record_id is None and fallback_id is None:
         _invalid("missing_id")
-    if from_rpc and isinstance(record_id, JsonNumber):
-        record_id = record_id.bounded_integer(MAX_ID_CHARS)
-        if record_id is None:
-            _invalid("result_id")
-    return {"id": _safe_id(record_id, fallback_id, allow_integer=from_rpc), "result": result}
+    key = normalize_result_id(record_id, fallback_id, allow_integer=from_rpc)
+    return {"id": key, "result": result}
 
 
 def _records_from_json(value, require_id):

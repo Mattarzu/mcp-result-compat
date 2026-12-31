@@ -105,6 +105,68 @@ class MatrixCLI(unittest.TestCase):
                 self.assertIn(b"| &#35;7 |", first.stdout)
                 self.assertIn(b"| 7 |", first.stdout)
 
+    def assert_saved_matches_direct(self, code, *args):
+        original = self.run_cli(*args)
+        self.assertEqual((original.returncode, original.stderr), (code, b""))
+        saved = self.dir / "saved.json"
+        saved.write_bytes(original.stdout)
+        for fmt in ("json", "markdown", "html"):
+            with self.subTest(fmt=fmt):
+                direct = original if fmt == "json" else self.run_cli(*args, "--format", fmt)
+                exported = self.run_cli("report", str(saved), "--format", fmt)
+                self.assertEqual((exported.returncode, exported.stderr), (code, b""))
+                self.assertEqual(exported.stdout, direct.stdout)
+        return json.loads(original.stdout)
+
+    def test_saved_matrix_preserves_exact_and_text_ids(self):
+        ids = [-7, 9007199254740993, 10**63, "9007199254740993"]
+        rows = [{"jsonrpc": "2.0", "id": key, "result": text_result()} for key in ids]
+        path = self.write_json("rpc.json", rows)
+        report = self.assert_saved_matches_direct(0, "matrix", str(path))
+        self.assertEqual([row["id"] for row in report["results"]], ids)
+
+    def test_saved_diff_preserves_repeated_numeric_regression_ids(self):
+        row = {"jsonrpc": "2.0", "id": 0, "result": text_result()}
+        base = self.write_json("base.json", row)
+        row["result"] = text_result("partial [truncated]")
+        now = self.write_json("now.json", row)
+        report = self.assert_saved_matches_direct(1, "diff", "--baseline", str(base), "--current", str(now))
+        self.assertEqual([item["id"] for item in report["regressions"]], [0, 0])
+
+    def test_saved_corpus_preserves_counts(self):
+        report = self.assert_saved_matches_direct(0, "corpus")
+        self.assertEqual(report["counts"], {"PASS": len(report["cases"]), "FAIL": 0})
+        markdown = self.run_cli("report", str(self.dir / "saved.json"), "--format", "markdown")
+        self.assertIn(f"PASS: {len(report['cases'])}, FAIL: 0".encode(), markdown.stdout)
+
+    def assert_invalid_saved(self, report, reason):
+        path = self.write_json("private.json", report)
+        proc = self.run_cli("report", str(path), "--format", "html")
+        self.assertEqual((proc.returncode, proc.stderr), (2, b""))
+        self.assertEqual(json.loads(proc.stdout)["status"], "INVALID")
+        self.assertEqual(json.loads(proc.stdout)["reason"], reason)
+        self.assertNotIn(b"private", proc.stdout)
+
+    def test_saved_matrix_rejects_invalid_and_duplicate_numbers(self):
+        report = json.loads(self.run_cli("matrix", "fixtures/matrix_compatible.json").stdout)
+        first, second = report["results"][:2]
+        for bad in (1.5, 10**64, True):
+            with self.subTest(bad=bad):
+                first["id"] = bad
+                self.assert_invalid_saved(report, "result_id")
+        first["id"], second["id"] = 7, 7.0
+        self.assert_invalid_saved(report, "duplicate_id")
+        second["id"] = "7"
+        first["profiles"][0]["reason"] = 42
+        self.assert_invalid_saved(report, "report_shape")
+
+    def test_saved_corpus_rejects_invalid_and_inconsistent_counts(self):
+        report = json.loads(self.run_cli("corpus").stdout)
+        for bad in (-1, 0, 1.5, True):
+            with self.subTest(bad=bad):
+                report["counts"]["PASS"] = bad
+                self.assert_invalid_saved(report, "report_counts")
+
     def test_rpc_invalid_id_and_duplicate_never_echo_input(self):
         for key, reason in [("private/path", "result_id"), ("private", "duplicate_id")]:
             row = {"jsonrpc": "2.0", "id": key, "result": text_result("private")}

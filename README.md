@@ -176,12 +176,19 @@ python -m mcp_result_compat corpus --format html
 python -m mcp_result_compat matrix fixtures/matrix_compatible.json --format html
 python -m mcp_result_compat diff --baseline fixtures/matrix_baseline.json --current fixtures/matrix_current.json --format json
 python -m mcp_result_compat report fixtures/matrix_compatible.json --format html
+python -m mcp_result_compat corpus > corpus.json
+python -m mcp_result_compat report corpus.json --format markdown
 ```
 
 `--format` admite `json`, `markdown` y `html`. El HTML es un documento
 autocontenido, con CSS inline y cada valor escapado; no incluye scripts ni
 recursos externos. `report` reexporta un informe JSON ya guardado o evalúa un
-fixture de resultados. Contrato, perfiles y códigos: [docs/matrix-corpus.md](docs/matrix-corpus.md).
+fixture de resultados. Al reexportar la matriz o una comparación, conserva
+los IDs enteros exactos y los distingue de los de texto. Para el corpus,
+verifica que los conteos `PASS` y `FAIL` coincidan con los casos. Si hay una
+discrepancia, devuelve `INVALID` con motivo `report_counts` y salida 2.
+
+Contrato, perfiles y códigos: [docs/matrix-corpus.md](docs/matrix-corpus.md).
 
 Códigos del corpus y de `diff`/`report`: `0` compatible o sin regresiones;
 `1` incompatibilidad o expectativa congelada incumplida; `2` entrada inválida.
