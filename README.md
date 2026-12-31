@@ -99,7 +99,7 @@ PYTHONPATH=src python -m mcp_result_compat matrix fixtures/matrix_compatible.jso
 PYTHONPATH=src python -m mcp_result_compat matrix --baseline fixtures/matrix_baseline.json --current fixtures/matrix_current.json
 ```
 
-Cada envoltorio se evalúa contra perfiles fijos: `legacy-2024-11-05`,
+Por defecto, cada envoltorio se evalúa contra siete perfiles: `legacy-2024-11-05`,
 `spec-2025-11-25`, `spec-2026-07-28`, `client-strict`, `client-text-only`,
 `client-size-capped` y `json-utf8-safe`. Cubren tipos de bloque, `isError`,
 `structuredContent` con copia textual, límites de tamaño/truncado y seguridad
@@ -163,6 +163,25 @@ y `compare_records`. La lista de perfiles debe ser no vacía y sin duplicados.
 
 Si la comparación conserva incompatibilidades anteriores, devuelve 1 incluso
 sin regresiones nuevas. El Markdown incluye los perfiles y motivos afectados.
+
+### Verificar la copia JSON para clientes de texto
+
+`client-strict` comprueba que haya texto, pero no que diga lo mismo que
+`structuredContent`. Para detectar, por ejemplo, una temperatura de 19 en la
+copia textual y de 21 en el objeto, agregá el perfil optativo `client-json-fallback`:
+
+```sh
+PYTHONPATH=src python -m mcp_result_compat matrix fixtures/matrix_baseline.json \
+  --profile client-strict --profile client-json-fallback
+```
+
+Si existe `structuredContent` (incluso `null`), al menos un bloque `text` debe
+contener por sí solo el mismo valor JSON. Se ignora el orden de las claves, no
+el de los arrays. `1` y `1.0` coinciden; `true` y `1` no. Sin copia coincidente,
+el perfil distingue falta de texto (`missing_text_fallback`), ningún JSON válido
+(`invalid_json_fallback`) y contenido distinto (`json_fallback_mismatch`).
+En `diff` y `matrix --baseline … --current …`, perder una copia válida produce
+`profile_regressed` y salida 1. Los perfiles por defecto y el corpus v1 no cambian.
 
 ## Corpus de regresión e informes offline
 

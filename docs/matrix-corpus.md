@@ -21,7 +21,7 @@ is invalid.
 
 ## Matrix contract
 
-Each envelope is scored against these profiles:
+Each envelope is scored against these profiles by default:
 
 | Profile | Kind | Contract |
 | --- | --- | --- |
@@ -36,6 +36,13 @@ Each envelope is scored against these profiles:
 `isError`, when present, must be a boolean on every profile except
 `json-utf8-safe`. Reports list profile IDs, statuses, and constant reason
 codes only.
+
+`matrix` and `diff` also accept `--profile client-json-fallback` (library:
+`profiles=["client-json-fallback"]`). This opt-in client checks modern content
+blocks and, when `structuredContent` is present, requires one complete JSON
+text block equal to it. Other blocks may contain prose. Duplicate keys invalidate
+that candidate. Object order is ignored, array order and JSON types matter,
+and numbers are compared exactly. The v1 corpus retains its seven profiles.
 
 ## Diff and report export
 
