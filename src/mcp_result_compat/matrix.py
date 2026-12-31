@@ -459,14 +459,18 @@ def evaluate_records(records, *, profiles=None):
     return _evaluate_by_id(_index_records(records), _select_profiles(profiles))
 
 
+def compatibility_status(items):
+    return "INCOMPATIBLE" if any(item["status"] == "INCOMPATIBLE" for item in items) else "COMPATIBLE"
+
+
 def _evaluate_by_id(by_id, selected):
     results = []
     for key, envelope in by_id.items():
         profiles = [evaluate_profile(profile, envelope) for profile in selected]
-        status = "INCOMPATIBLE" if any(item["status"] == "INCOMPATIBLE" for item in profiles) else "COMPATIBLE"
+        status = compatibility_status(profiles)
         results.append({"id": key, "status": status, "profiles": profiles})
     results.sort(key=lambda item: _id_key(item["id"]))
-    overall = "INCOMPATIBLE" if any(item["status"] == "INCOMPATIBLE" for item in results) else "COMPATIBLE"
+    overall = compatibility_status(results)
     return {
         "schema": MATRIX_SCHEMA,
         "mode": "matrix",
@@ -480,14 +484,8 @@ def _profile_map(result_report):
     return {item["id"]: item for item in result_report["profiles"]}
 
 
-def compare_records(baseline_records, current_records, *, profiles=None):
-    selected = _select_profiles(profiles)
-    baseline_src = _index_records(baseline_records)
-    current_src = _index_records(current_records)
-    baseline = _evaluate_by_id(baseline_src, selected)
-    current = _evaluate_by_id(current_src, selected)
-    baseline_by_id = {item["id"]: item for item in baseline["results"]}
-    current_by_id = {item["id"]: item for item in current["results"]}
+def result_regressions(baseline_by_id, current_by_id, selected):
+    """Changes that can be derived from the findings alone, even after export."""
     regressions = []
 
     for result_id in baseline_by_id:
@@ -509,10 +507,45 @@ def compare_records(baseline_records, current_records, *, profiles=None):
                     "profile": profile,
                     "reason": after[profile]["reason"],
                 })
+
+    for result_id in current_by_id.keys() - baseline_by_id.keys():
+        if current_by_id[result_id]["status"] != "COMPATIBLE":
+            regressions.append({"id": result_id, "kind": "new_failing_envelope", "reason": "current_incompatible"})
+
+    return regressions
+
+
+def comparison_status(regressions, current_status):
+    return "REGRESSION" if regressions else current_status
+
+
+# These changes require the original envelopes; reports retain only their codes.
+STRUCTURAL_REASONS = {
+    "content_type_drift": "content_types_changed",
+    "structured_type_drift": "structured_type_changed",
+    "unexpected_truncation": "truncated_content",
+}
+
+
+def _structural_change(result_id, kind):
+    return {"id": result_id, "kind": kind, "reason": STRUCTURAL_REASONS[kind]}
+
+
+def compare_records(baseline_records, current_records, *, profiles=None):
+    selected = _select_profiles(profiles)
+    baseline_src = _index_records(baseline_records)
+    current_src = _index_records(current_records)
+    baseline = _evaluate_by_id(baseline_src, selected)
+    current = _evaluate_by_id(current_src, selected)
+    baseline_by_id = {item["id"]: item for item in baseline["results"]}
+    current_by_id = {item["id"]: item for item in current["results"]}
+    regressions = result_regressions(baseline_by_id, current_by_id, selected)
+
+    for result_id in baseline_by_id.keys() & current_by_id.keys():
         before_types = _content_types(baseline_src[result_id])
         after_types = _content_types(current_src[result_id])
         if before_types != after_types:
-            regressions.append({"id": result_id, "kind": "content_type_drift", "reason": "content_types_changed"})
+            regressions.append(_structural_change(result_id, "content_type_drift"))
         before_structured = (
             "absent" if "structuredContent" not in baseline_src[result_id]
             else json_type(baseline_src[result_id]["structuredContent"])
@@ -522,25 +555,15 @@ def compare_records(baseline_records, current_records, *, profiles=None):
             else json_type(current_src[result_id]["structuredContent"])
         )
         if before_structured != after_structured:
-            regressions.append({"id": result_id, "kind": "structured_type_drift", "reason": "structured_type_changed"})
+            regressions.append(_structural_change(result_id, "structured_type_drift"))
         if _truncated(current_src[result_id]) and not _truncated(baseline_src[result_id]):
-            regressions.append({"id": result_id, "kind": "unexpected_truncation", "reason": "truncated_content"})
-
-    for result_id in current_by_id.keys() - baseline_by_id.keys():
-        if current_by_id[result_id]["status"] != "COMPATIBLE":
-            regressions.append({"id": result_id, "kind": "new_failing_envelope", "reason": "current_incompatible"})
+            regressions.append(_structural_change(result_id, "unexpected_truncation"))
 
     regressions.sort(key=lambda item: (_id_key(item["id"]), item["kind"], item.get("profile", ""), item["reason"]))
-    if regressions:
-        status = "REGRESSION"
-    elif current["status"] != "COMPATIBLE":
-        status = "INCOMPATIBLE"
-    else:
-        status = "COMPATIBLE"
     return {
         "schema": MATRIX_SCHEMA,
         "mode": "compare",
-        "status": status,
+        "status": comparison_status(regressions, current["status"]),
         "profiles": list(selected),
         "regressions": regressions,
         "baseline": {"status": baseline["status"], "results": baseline["results"]},
