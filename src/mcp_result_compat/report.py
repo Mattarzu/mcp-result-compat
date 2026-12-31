@@ -188,7 +188,7 @@ def render_corpus_markdown(report):
         "",
         "Conteo: "
         + ", ".join(
-            f"{markdown_cell(name)}: {markdown_cell(counts.get(name, 0))}"
+            f"{markdown_cell(name)}: {markdown_cell(str(counts.get(name, 0)))}"
             for name in ("PASS", "FAIL")
         ),
     ]
