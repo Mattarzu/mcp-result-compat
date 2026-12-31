@@ -7,9 +7,9 @@ import sys
 from mcp_result_compat.codec import InvalidFixture, JsonNumber, parse_json, read_file
 from mcp_result_compat.corpus import MAX_CORPUS_CASES
 from mcp_result_compat.matrix import (
+    AVAILABLE_PROFILE_IDS,
     MATRIX_SCHEMA,
     MAX_MATRIX_BYTES,
-    PROFILE_IDS,
     MatrixInvalid,
     compare_records,
     evaluate_records,
@@ -140,7 +140,7 @@ def diff_main(argv=None):
     parser = _Parser(description="Diff two MCP tool-result fixtures.", add_help=True, allow_abbrev=False)
     parser.add_argument("--baseline", required=True)
     parser.add_argument("--current", required=True)
-    parser.add_argument("--profile", action="append", choices=PROFILE_IDS)
+    parser.add_argument("--profile", action="append", choices=AVAILABLE_PROFILE_IDS)
     parser.add_argument("--require-id", action="store_true")
     parser.add_argument("--format", choices=REPORT_FORMATS, default="json")
     try:

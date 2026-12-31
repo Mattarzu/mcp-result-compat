@@ -1,10 +1,13 @@
 """Offline compatibility matrix and baseline comparator for MCP tool results."""
 import argparse
+from functools import lru_cache
 from io import StringIO
 import os
 import sys
 
-from mcp_result_compat.codec import InvalidFixture, JsonNumber, SAFE_ID, parse_json, read_file
+from mcp_result_compat.codec import (
+    InvalidFixture, JsonNumber, SAFE_ID, json_number_key, parse_json, read_file,
+)
 from mcp_result_compat.report import (
     REPORT_FORMATS,
     markdown_cell as render_markdown_cell,
@@ -28,6 +31,8 @@ PROFILE_IDS = (
     "client-size-capped",
     "json-utf8-safe",
 )
+# PROFILE_IDS is also the frozen v1 corpus policy. Extra clients are opt-in.
+AVAILABLE_PROFILE_IDS = PROFILE_IDS + ("client-json-fallback",)
 LEGACY_TYPES = frozenset({"text", "image", "resource"})
 MODERN_TYPES = frozenset({"text", "image", "audio", "resource", "resource_link"})
 STRICT_FIELDS = frozenset({"content", "structuredContent", "isError", "_meta", "resultType"})
@@ -250,6 +255,55 @@ def _has_text_block(envelope):
     return any(isinstance(block, dict) and block.get("type") == "text" for block in content)
 
 
+def _matches_json(structured, parsed, structured_number_key):
+    """Compare JSON values with the same depth tolerance as parse_json."""
+    pending = [(structured, parsed)]
+    while pending:
+        left, right = pending.pop()
+        kind = json_type(left)
+        if kind != json_type(right):
+            return False
+        if kind == "object":
+            if left.keys() != right.keys():
+                return False
+            pending.extend((left[key], right[key]) for key in left)
+        elif kind == "array":
+            if len(left) != len(right):
+                return False
+            pending.extend(zip(left, right))
+        elif kind == "number":
+            if structured_number_key(left) != right.comparison_key():
+                return False
+        elif left != right:
+            return False
+    return True
+
+
+def _json_fallback_issue(envelope):
+    if "structuredContent" not in envelope:
+        return None
+    saw_text = saw_json = False
+    # Avoid repeatedly normalizing a large number for many short candidates.
+    # Keep the cache local to this envelope and skip it for a single block.
+    number_key = json_number_key
+    if len(envelope["content"]) > 1:
+        number_key = lru_cache(typed=True)(json_number_key)
+    for block in envelope["content"]:
+        if block["type"] != "text":
+            continue
+        saw_text = True
+        try:
+            candidate = parse_json(block["text"])
+        except InvalidFixture:
+            continue
+        saw_json = True
+        if _matches_json(envelope["structuredContent"], candidate, number_key):
+            return None
+    if not saw_text:
+        return "missing_text_fallback"
+    return "json_fallback_mismatch" if saw_json else "invalid_json_fallback"
+
+
 def _truncated(envelope):
     found = False
 
@@ -360,6 +414,13 @@ def evaluate_profile(profile, envelope):
         if issue:
             return _finding(profile, "non_text_content" if issue in {"unsupported_content_type", "unknown_content_type"} else issue)
         return _finding(profile, "ok")
+    if profile == "client-json-fallback":
+        issue = (
+            _content_issue(envelope, MODERN_TYPES)
+            or _is_error_issue(envelope)
+            or _json_fallback_issue(envelope)
+        )
+        return _finding(profile, issue or "ok")
     if profile == "client-size-capped":
         issue = _content_issue(envelope, MODERN_TYPES) or _is_error_issue(envelope)
         if issue:
@@ -387,11 +448,11 @@ def _select_profiles(requested):
         return PROFILE_IDS
     if not isinstance(requested, (list, tuple)) or not requested:
         _invalid("invalid_profiles")
-    if any(profile not in PROFILE_IDS for profile in requested):
+    if any(profile not in AVAILABLE_PROFILE_IDS for profile in requested):
         _invalid("unknown_profile")
     if len(set(requested)) != len(requested):
         _invalid("duplicate_profile")
-    return tuple(profile for profile in PROFILE_IDS if profile in requested)
+    return tuple(profile for profile in AVAILABLE_PROFILE_IDS if profile in requested)
 
 
 def evaluate_records(records, *, profiles=None):
@@ -536,7 +597,7 @@ def main(argv=None):
     parser.add_argument("--input", dest="input_path")
     parser.add_argument("--baseline")
     parser.add_argument("--current")
-    parser.add_argument("--profile", action="append", choices=PROFILE_IDS,
+    parser.add_argument("--profile", action="append", choices=AVAILABLE_PROFILE_IDS,
                         help="Check only the selected profile(s). Repeat once per target.")
     parser.add_argument("--require-id", action="store_true",
                         help="Reject missing or null IDs instead of matching by position.")

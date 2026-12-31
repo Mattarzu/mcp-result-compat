@@ -1,4 +1,6 @@
 """Shared offline JSON parsing and nofollow file reads."""
+from decimal import Context, Decimal, MAX_EMAX
+import math
 import os
 from pathlib import Path
 import re
@@ -29,34 +31,30 @@ class JsonNumber:
     def __init__(self, token):
         self._token = token
 
+    def _parts(self):
+        mantissa, _, exponent = self._token.lstrip("-").lower().partition("e")
+        whole, _, fraction = mantissa.partition(".")
+        return whole + fraction, len(whole), exponent or "0"
+
     def _digits_and_point(self):
-        token = self._token
-        index = 1 if token[0] == "-" else 0
-        int_start = index
-        while index < len(token) and token[index].isdigit():
-            index += 1
-        int_digits = token[int_start:index]
-        frac_digits = ""
-        if index < len(token) and token[index] == ".":
-            index += 1
-            frac_start = index
-            while index < len(token) and token[index].isdigit():
-                index += 1
-            frac_digits = token[frac_start:index]
-        exponent = 0
-        if index < len(token) and token[index] in "eE":
-            index += 1
-            sign = 1
-            if token[index] == "-":
-                sign = -1
-                index += 1
-            elif token[index] == "+":
-                index += 1
-            exp_start = index
-            while index < len(token) and token[index].isdigit():
-                index += 1
-            exponent = sign * int(token[exp_start:index])
-        return int_digits + frac_digits, len(int_digits) + exponent
+        digits, point, exponent = self._parts()
+        return digits, point + int(exponent)
+
+    def comparison_key(self):
+        """Exact sign, significant digits and power of ten, without expansion."""
+        digits, point, exponent = self._parts()
+        trimmed = digits.rstrip("0")
+        if not trimmed:
+            return (False, "0", 0)
+        shift = point - len(trimmed)
+        # Use Decimal only for integer addition on long exponent strings, not
+        # for the JSON value: even its exponent may exceed Decimal's range.
+        if len(exponent) < 20:
+            power = int(exponent) + shift
+        else:
+            context = Context(prec=len(self._token) + 1, Emax=MAX_EMAX)
+            power = context.add(Decimal(exponent), Decimal(shift))
+        return self._token.startswith("-"), trimmed.lstrip("0"), power
 
     def is_integer(self):
         digits, point = self._digits_and_point()
@@ -81,6 +79,18 @@ class JsonNumber:
         if len(sign) + len(whole) + padding > max_chars:
             return None
         return int(sign + whole + "0" * padding)
+
+
+def json_number_key(value):
+    """Compare parsed tokens and native library inputs by their JSON spelling."""
+    if isinstance(value, JsonNumber):
+        return value.comparison_key()
+    if isinstance(value, int):
+        # Decimal converts native integers without Python's int-to-str limit.
+        return JsonNumber(str(Decimal(value))).comparison_key()
+    if math.isfinite(value):
+        return JsonNumber(repr(float(value))).comparison_key()
+    return None
 
 
 def read_file(path, max_bytes=MAX_BYTES):
