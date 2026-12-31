@@ -1,5 +1,6 @@
 """Offline compatibility matrix and baseline comparator for MCP tool results."""
 import argparse
+from io import StringIO
 import os
 import sys
 
@@ -143,7 +144,8 @@ def _records_from_json(value, require_id):
 
 def _records_from_jsonl(text, require_id):
     records = []
-    for index, line in enumerate(text.splitlines(), start=1):
+    # splitlines() also splits on Unicode separators valid inside JSON strings.
+    for index, line in enumerate(StringIO(text, newline=""), start=1):
         if not line.strip():
             continue
         records.append(_as_record(_parse(line), None if require_id else f"line-{index}"))
