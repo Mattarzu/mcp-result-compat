@@ -38,7 +38,7 @@ Contexto: [post del equipo MCP, 28/07/2026](https://blog.modelcontextprotocol.io
 
 ## Licencia
 
-Pendiente: la elige el mantenedor más adelante.
+Este proyecto se distribuye bajo la [Apache License 2.0](LICENSE). Los nombres y logotipos no están incluidos en esa licencia; ver [marcas](TRADEMARKS.md).
 
 ## RQ-0128 · comparación offline de resultados MCP
 
