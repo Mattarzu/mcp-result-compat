@@ -1,24 +1,21 @@
 """CLI entry points for corpus validation, report export, and baseline diffs."""
 import argparse
-from collections import Counter
 import os
 import sys
 
-from mcp_result_compat.codec import InvalidFixture, JsonNumber, parse_json, read_file
-from mcp_result_compat.corpus import MAX_CORPUS_CASES
+from mcp_result_compat.codec import InvalidFixture, parse_json, read_file
 from mcp_result_compat.matrix import (
     AVAILABLE_PROFILE_IDS,
-    MATRIX_SCHEMA,
     MAX_MATRIX_BYTES,
     MatrixInvalid,
     compare_records,
     evaluate_records,
     invalid_report,
     load_results,
-    normalize_result_id,
     records_from_value,
 )
-from mcp_result_compat.report import CORPUS_SCHEMA, REPORT_FORMATS, render_report
+from mcp_result_compat.report import REPORT_FORMATS, render_report
+from mcp_result_compat.saved_report import as_saved_report
 
 
 def _silence_stdout():
@@ -66,74 +63,6 @@ def _load_json(path):
         return parse_json(_decode(data))
     except InvalidFixture as exc:
         raise MatrixInvalid(str(exc)) from None
-
-
-def _restore_ids(rows, *, unique=True):
-    # A comparison can list multiple regressions for the same result.
-    if not isinstance(rows, list):
-        raise MatrixInvalid("report_shape")
-    seen = set()
-    for row in rows:
-        key = normalize_result_id(row["id"], allow_integer=True)
-        if unique and key in seen:
-            raise MatrixInvalid("duplicate_id")
-        seen.add(key)
-        row["id"] = key
-
-
-def _restore_counts(report):
-    counts = report["counts"]
-    cases = report["cases"]
-    if not isinstance(cases, list) or not 1 <= len(cases) <= MAX_CORPUS_CASES:
-        raise MatrixInvalid("report_shape")
-    actual = Counter(case["status"] for case in cases)
-    if not isinstance(counts, dict) or set(counts) != {"PASS", "FAIL"}:
-        raise MatrixInvalid("report_counts")
-    if actual.keys() - counts.keys():
-        raise MatrixInvalid("report_counts")
-    digits = len(str(MAX_CORPUS_CASES))
-    for name, token in counts.items():
-        if not isinstance(token, JsonNumber) or token.bounded_integer(digits) != actual[name]:
-            raise MatrixInvalid("report_counts")
-        counts[name] = actual[name]
-
-
-def _as_saved_report(value):
-    if not isinstance(value, dict):
-        return None
-    schema = value.get("schema")
-    mode = value.get("mode")
-    matrix = schema == MATRIX_SCHEMA and mode in ("matrix", "compare")
-    corpus = schema == CORPUS_SCHEMA and mode == "corpus"
-    if not (matrix or corpus):
-        return None
-    if value.get("status") not in ("COMPATIBLE", "INCOMPATIBLE", "REGRESSION", "INVALID"):
-        raise MatrixInvalid("report_shape")
-    # The offline parser preserves numeric tokens. Restore integers only in
-    # report fields, without rounding IDs or changing raw fixture payloads.
-    try:
-        if mode == "compare":
-            _restore_ids(value["baseline"]["results"])
-            _restore_ids(value["current"]["results"])
-            _restore_ids(value["regressions"], unique=False)
-        elif mode == "matrix":
-            _restore_ids(value["results"])
-        elif value["status"] != "INVALID":
-            _restore_counts(value)
-    except (KeyError, TypeError):
-        raise MatrixInvalid("report_shape") from None
-    # No other v1 report fields are numeric. Never pass an unconverted
-    # token to the JSON encoder or stringify its object address in a cell.
-    pending = [value]
-    while pending:
-        item = pending.pop()
-        if isinstance(item, dict):
-            pending.extend(item.values())
-        elif isinstance(item, list):
-            pending.extend(item)
-        elif isinstance(item, JsonNumber):
-            raise MatrixInvalid("report_shape")
-    return value
 
 
 def diff_main(argv=None):
@@ -185,7 +114,7 @@ def report_main(argv=None):
                 raise
             report = evaluate_records(load_results(path))
         else:
-            saved = _as_saved_report(loaded)
+            saved = as_saved_report(loaded)
             report = saved if saved is not None else evaluate_records(records_from_value(loaded))
         fmt = args.format
     except MatrixInvalid as exc:

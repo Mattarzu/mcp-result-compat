@@ -204,10 +204,19 @@ python -m mcp_result_compat report corpus.json --format markdown
 `--format` admite `json`, `markdown` y `html`. El HTML es un documento
 autocontenido, con CSS inline y cada valor escapado; no incluye scripts ni
 recursos externos. `report` reexporta un informe JSON ya guardado o evalúa un
-fixture de resultados. Al reexportar la matriz o una comparación, conserva
-los IDs enteros exactos y los distingue de los de texto. Para el corpus,
-verifica que los conteos `PASS` y `FAIL` coincidan con los casos. Si hay una
-discrepancia, devuelve `INVALID` con motivo `report_counts` y salida 2.
+fixture de resultados. Conserva los IDs enteros exactos y los distingue
+de los de texto.
+
+Antes de reexportar, `report` comprueba que los estados coincidan con los
+resultados de cada perfil o caso. Rechaza campos extra, motivos desconocidos
+y regresiones por perfil o por ID que falten o sobren. Un informe incoherente
+devuelve `INVALID` en JSON y salida 2, incluso si pediste HTML o Markdown.
+El motivo general es `report_shape`. Se conservan los motivos específicos
+para IDs inválidos o repetidos y `report_counts` si los conteos `PASS` y
+`FAIL` del corpus difieren de los casos.
+
+Para confirmar cambios de tipo o truncados, volvé a ejecutar `diff` con los
+fixtures originales. El informe solo guarda los códigos de esos cambios.
 
 Contrato, perfiles y códigos: [docs/matrix-corpus.md](docs/matrix-corpus.md).
 
